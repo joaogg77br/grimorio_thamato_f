@@ -14,8 +14,8 @@ export  function fichaPath(section = "pericias", id = null, sistema = "tormenta"
     findCampanhaById(campanhaId)
       .then(e => {
         const chave = e.data.campanhaFind.chaveLink;
-        const sala = localStorage.setItem("sala-chave", chave)
-        socket.emit("entrarSala",{salaId:sala})
+        localStorage.setItem("sala-chave", chave)
+        socket.emit("entrarSala", { salaId: chave })
       });
   }
   connectOrCreateRoom();

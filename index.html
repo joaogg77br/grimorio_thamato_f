@@ -7783,119 +7783,185 @@
                     </div>
                 </div>
 
-                <div x-data="master" x-show="$router.is('/mestre')">
+                <div x-data="master" x-show="$router.is('/mestre')" x-effect="if (!$router.is('/mestre')) backToCampaigns()">
                     <div class="master-section">
-                        <h2 class="page-heading">
-                            <span
-                                class="material-symbols-outlined"
-                                aria-hidden="true"
-                                >auto_fix_high</span
-                            >Painel do Mestre
-                        </h2>
+                        <div class="master-page-heading-row">
+                            <h2 class="page-heading">
+                                <span class="material-symbols-outlined" aria-hidden="true">auto_fix_high</span>
+                                Painel do Mestre
+                            </h2>
+                            <div class="master-page-campaign-actions" x-show="selectedCampaignId">
+                                <button type="button" class="btn-sm master-campaign-back" x-on:click="backToCampaigns()">
+                                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                                    Voltar às campanhas
+                                </button>
+                                <button
+                                    type="button"
+                                    class="campaign-code master-title-code"
+                                    x-on:click="copyCode()"
+                                    :title="'Copiar código ' + (selectedCampaign?.chaveLink || '')"
+                                    :aria-label="'Copiar código da campanha ' + (selectedCampaign?.nomeCampanha || '')"
+                                >
+                                    <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                                    Copiar código
+                                </button>
+                                <button
+                                    type="button"
+                                    x-on:click="removeCampaign()"
+                                    class="btn-sm btn-danger master-delete-campaign"
+                                    :disabled="deletingCampaign"
+                                    title="Deletar campanha"
+                                >
+                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                    <span x-text="deletingCampaign ? 'Deletando...' : 'Deletar campanha'"></span>
+                                </button>
+                            </div>
+                        </div>
                         <div x-show="!myCampaigns.length">
                             <p class="empty-state">
                                 Você não é mestre de nenhuma campanha ainda.
                             </p>
                         </div>
                         <div x-show="myCampaigns.length">
-                            <div class="form-group">
-                                <label>Selecione a Campanha</label>
-                                <div
-                                    class="select-field"
-                                    :class="{ open }"
-                                    x-data="selectField({
-                    value: () => selectedCampaignId,
-                    options: () => myCampaigns,
-                    identify: c => c.id,
-                    labelOf: c => c.nomeCampanha,
-                    onchange: v => { selectedCampaignId = v; loadPlayers(); loadFichas() },
-                    placeholder: '— Selecione —'
-                  })"
-                                >
-                                    <button
-                                        type="button"
-                                        class="select-field-btn"
-                                        x-on:click="toggle()"
-                                    >
-                                        <span
-                                            class="select-field-value"
-                                            :class="{ 'is-placeholder': !selected }"
-                                            x-text="label"
-                                        ></span>
-                                        <svg
-                                            class="select-field-arrow"
-                                            :class="{ open }"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
+                            <div class="master-campaign-selection" x-show="!selectedCampaignId">
+                                <h3>Suas campanhas</h3>
+                                <div class="master-campaign-grid">
+                                    <template x-for="campaign in myCampaigns" :key="campaign.id">
+                                        <button
+                                            type="button"
+                                            class="master-campaign-card"
+                                            :class="{ selected: selectedCampaignId === campaign.id }"
+                                            :aria-pressed="selectedCampaignId === campaign.id"
+                                            x-on:click="selectCampaign(campaign)"
                                         >
-                                            <path d="M6 9l6 6 6-6" />
-                                        </svg>
-                                    </button>
-                                    <div
-                                        class="select-field-pop"
-                                        x-show="open"
-                                        x-on:click.outside="close()"
-                                        x-on:keydown.escape.window="close()"
-                                    >
-                                        <template
-                                            x-for="o in options"
-                                            :key="ident(o)"
-                                        >
-                                            <button
-                                                type="button"
-                                                class="select-field-opt"
-                                                :class="{ active: value === ident(o) }"
-                                                x-on:click="pick(o)"
-                                                x-text="optLabel(o)"
-                                            ></button>
-                                        </template>
-                                        <div
-                                            class="select-field-empty"
-                                            x-show="!options.length"
-                                            x-text="emptyText"
-                                        ></div>
-                                    </div>
+                                            <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>
+                                            <span class="master-campaign-card-name" x-text="campaign.nomeCampanha"></span>
+                                            <span class="master-campaign-card-code" x-show="campaign.chaveLink" x-text="'Código ' + campaign.chaveLink"></span>
+                                            <span class="master-campaign-card-status" x-show="selectedCampaignId === campaign.id">Campanha selecionada</span>
+                                        </button>
+                                    </template>
                                 </div>
                             </div>
                             <div
                                 x-show="selectedCampaignId"
-                                class="master-panel"
+                                class="master-workspace"
+                                :class="{ 'has-left': initiativeModalOpen, 'has-right': rollsModalOpen, 'has-both': initiativeModalOpen && rollsModalOpen }"
                             >
-                                <div class="master-campaign-head">
-                                    <div class="form-group">
-                                        <label
-                                            >Dê este código para seus
-                                            players</label
-                                        >
-                                        <button
-                                            class="campaign-code"
-                                            x-on:click="copyCode()"
-                                            :title="'Copiar código ' + (selectedCampaign?.chaveLink || '')"
-                                        >
-                                            <code
-                                                x-text="selectedCampaign?.chaveLink"
-                                            ></code>
+                                <aside class="master-dock master-initiative-dock" x-show="initiativeModalOpen" aria-labelledby="master-initiative-title">
+                                    <div class="rolando-dados-header">
+                                        <div>
+                                            <span class="rolando-dados-kicker">COMBATE DA CAMPANHA</span>
+                                            <h2 id="master-initiative-title">Tracker de Iniciativa</h2>
+                                        </div>
+                                    </div>
+                                    <div class="initiative-tracker">
+                                        <div class="init-entry-panel">
+                                            <button type="button" class="init-character-picker-trigger" x-on:click="showCampaignCharacterPicker = !showCampaignCharacterPicker" :aria-expanded="showCampaignCharacterPicker">
+                                                <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+                                                <span>Encontrar personagem da campanha</span>
+                                                <span class="material-symbols-outlined init-picker-arrow" aria-hidden="true" x-text="showCampaignCharacterPicker ? 'expand_less' : 'expand_more'"></span>
+                                            </button>
+                                            <div class="init-character-picker" x-show="showCampaignCharacterPicker">
+                                                <template x-for="character in campaignFichas" :key="character.id">
+                                                    <button type="button" class="init-character-option" x-on:click="selectInitiativeCharacter(character)">
+                                                        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                                                        <span class="init-character-option-copy">
+                                                            <strong x-text="character.nomePersonagem"></strong>
+                                                            <small x-text="limparNomeClasse(character.classe) + ' · Nível ' + character.nivel"></small>
+                                                        </span>
+                                                    </button>
+                                                </template>
+                                                <p class="init-picker-empty" x-show="!campaignFichas.length">Nenhuma ficha disponível nesta campanha.</p>
+                                            </div>
+                                            <div class="init-form">
+                                                <input type="text" x-model="initName" placeholder="Personagem ou criatura" aria-label="Personagem ou criatura" />
+                                                <input type="number" x-model="initValue" placeholder="Iniciativa opcional" aria-label="Iniciativa opcional" />
+                                                <button type="button" x-on:click="addInitiative()" class="init-add-btn" :disabled="!initName.trim()">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                                    Adicionar à ordem
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="init-turn-summary" x-show="initiativeOrder.length">
+                                            <span>Ordem de combate</span>
+                                            <strong><span x-text="initiativeOrder.length"></span> combatentes</strong>
+                                        </div>
+                                        <div class="init-list">
+                                            <template x-for="(entry, i) in initiativeOrder" :key="entry.id || i">
+                                                <div
+                                                    class="init-item"
+                                                    :class="{ active: i === currentTurn, dragging: draggingInitiativeIndex === i }"
+                                                    draggable="true"
+                                                    tabindex="0"
+                                                    title="Arraste para mudar a ordem"
+                                                    x-on:dragstart="startInitiativeDrag(i, $event)"
+                                                    x-on:dragover.prevent
+                                                    x-on:drop.prevent="dropInitiative(i)"
+                                                    x-on:dragend="draggingInitiativeIndex = null"
+                                                >
+                                                    <strong class="init-name" x-text="entry.nome"></strong>
+                                                    <input type="number" x-model="entry.valor" class="init-edit" aria-label="Valor opcional de iniciativa" />
+                                                    <button type="button" x-on:click="removeInitiative(i)" class="init-remove-btn" :aria-label="'Remover ' + entry.nome" :title="'Remover ' + entry.nome">
+                                                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                            <div class="init-empty" x-show="!initiativeOrder.length">
+                                                <span class="material-symbols-outlined" aria-hidden="true">swords</span>
+                                                <strong>A ordem está vazia</strong>
+                                                <span>Os participantes da campanha entram automaticamente. Você pode adicionar criaturas manualmente.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="init-controls">
+                                        <button type="button" x-on:click="previousTurn()" class="init-turn-btn" :disabled="!initiativeOrder.length">
+                                            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                            Anterior
+                                        </button>
+                                        <button type="button" x-on:click="nextTurn()" class="init-turn-btn" :disabled="!initiativeOrder.length">
+                                            Próximo
+                                            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                        </button>
+                                        <button type="button" x-on:click="clearInitiative()" class="init-clear-btn" :disabled="!initiativeOrder.length" aria-label="Limpar ordem de iniciativa" title="Limpar ordem de iniciativa">
+                                            <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
                                         </button>
                                     </div>
+                                    <button type="button" class="rolando-dados-close master-dock-close" x-on:click="closeInitiativeModal()" aria-label="Fechar tracker de iniciativa">
+                                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                                    </button>
+                                </aside>
+                                <div class="master-panel">
+                                <div class="master-campaign-view-heading">
+                                    <h3 x-text="selectedCampaign?.nomeCampanha"></h3>
+                                    <div class="master-campaign-tools">
+                                        <button type="button" class="master-initiative-trigger" x-show="!initiativeModalOpen" x-on:click="openInitiativeModal()">
+                                            <span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>
+                                            <span>Iniciativa</span>
+                                        </button>
+                                        <button type="button" class="master-rolls-trigger" x-show="!rollsModalOpen" x-on:click="openRollsModal()" :aria-label="'Abrir rolagens da campanha (' + campaignRolls.length + ')'">
+                                            <span class="material-symbols-outlined" aria-hidden="true">casino</span>
+                                            <span>Rolagens</span>
+                                            <span class="master-rolls-count" x-text="campaignRolls.length"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="master-fichas-heading">
+                                    <h3 class="master-subsection-title"><span class="material-symbols-outlined" aria-hidden="true">group</span>Players da Campanha</h3>
                                     <button
-                                        x-on:click="removeCampaign()"
-                                        class="btn-sm btn-danger"
-                                        :disabled="deletingCampaign"
-                                        title="Deletar campanha"
+                                        type="button"
+                                        class="master-fichas-toggle"
+                                        x-on:click="playersExpanded = !playersExpanded"
+                                        :aria-expanded="playersExpanded"
+                                        aria-controls="master-campaign-players"
+                                        :title="playersExpanded ? 'Recolher players' : 'Mostrar players'"
                                     >
-                                        <span
-                                            x-text="deletingCampaign ? 'Deletando...' : 'Deletar Campanha'"
-                                        ></span>
+                                        <span class="material-symbols-outlined" aria-hidden="true" x-text="playersExpanded ? 'expand_less' : 'expand_more'"></span>
                                     </button>
                                 </div>
-                                <h3>Players da Campanha</h3>
                                 <div
-                                    class="master-characters master-players-list"
+                                    id="master-campaign-players"
+                                    class="master-characters master-player-campaign-list"
+                                    x-show="playersExpanded"
                                 >
                                     <template
                                         x-for="p in campaignPlayers"
@@ -7903,7 +7969,6 @@
                                     >
                                         <div class="master-char-card">
                                             <h4 x-text="p.name"></h4>
-                                            <p x-text="p.email"></p>
                                             <div class="master-char-actions">
                                                 <span
                                                     class="master-player-mestre"
@@ -7927,8 +7992,20 @@
                                         Nenhum player nesta campanha ainda.
                                     </p>
                                 </div>
-                                <h3>Fichas da Campanha</h3>
-                                <div class="master-characters">
+                                <div class="master-fichas-heading">
+                                    <h3><span class="material-symbols-outlined" aria-hidden="true">description</span>Fichas da Campanha</h3>
+                                    <button
+                                        type="button"
+                                        class="master-fichas-toggle"
+                                        x-on:click="fichasExpanded = !fichasExpanded"
+                                        :aria-expanded="fichasExpanded"
+                                        aria-controls="master-campaign-fichas"
+                                        :title="fichasExpanded ? 'Recolher fichas' : 'Mostrar fichas'"
+                                    >
+                                        <span class="material-symbols-outlined" aria-hidden="true" x-text="fichasExpanded ? 'expand_less' : 'expand_more'"></span>
+                                    </button>
+                                </div>
+                                <div id="master-campaign-fichas" class="master-characters" x-show="fichasExpanded">
                                     <template
                                         x-for="f in campaignFichas"
                                         :key="f.id"
@@ -7960,84 +8037,32 @@
                                         ainda.
                                     </p>
                                 </div>
-                                <h3>Tracker de Iniciativa</h3>
-                                <div class="initiative-tracker">
-                                    <div class="init-form">
-                                        <input
-                                            type="text"
-                                            x-model="initName"
-                                            placeholder="Nome"
-                                        />
-                                        <input
-                                            type="number"
-                                            x-model="initValue"
-                                            placeholder="Iniciativa"
-                                        />
-                                        <button
-                                            x-on:click="addInitiative()"
-                                            class="btn-sm"
-                                        >
-                                            Adicionar
-                                        </button>
-                                    </div>
-                                    <div class="init-list">
-                                        <template
-                                            x-for="(entry, i) in initiativeOrder"
-                                            :key="i"
-                                        >
-                                            <div
-                                                class="init-item"
-                                                :class="{ active: i === currentTurn }"
-                                            >
-                                                <span
-                                                    class="init-pos"
-                                                    x-text="i + 1"
-                                                ></span>
-                                                <span
-                                                    class="init-name"
-                                                    x-text="entry.nome"
-                                                ></span>
-                                                <span
-                                                    class="init-val"
-                                                    x-text="entry.valor"
-                                                ></span>
-                                                <input
-                                                    type="number"
-                                                    x-model="entry.valor"
-                                                    x-on:input="reorderInitiative()"
-                                                    class="init-edit"
-                                                />
-                                                <button
-                                                    x-on:click="initiativeOrder.splice(i, 1)"
-                                                    class="btn-remove"
-                                                >
-                                                    X
-                                                </button>
-                                            </div>
-                                        </template>
-                                    </div>
-                                    <div class="init-controls">
-                                        <button
-                                            x-on:click="currentTurn = Math.max(0, currentTurn - 1)"
-                                            class="btn-sm"
-                                        >
-                                            Anterior
-                                        </button>
-                                        <button
-                                            x-on:click="currentTurn = Math.min(initiativeOrder.length - 1, currentTurn + 1)"
-                                            class="btn-sm"
-                                        >
-                                            Próximo
-                                        </button>
-                                        <button
-                                            x-on:click="clearInitiative()"
-                                            class="btn-sm btn-danger"
-                                        >
-                                            Limpar
-                                        </button>
+                            </div>
+                            <aside class="master-dock master-rolls-dock" x-show="rollsModalOpen" aria-labelledby="master-rolls-title">
+                                <div class="rolando-dados-header">
+                                    <div>
+                                        <span class="rolando-dados-kicker">REGISTROS DA CAMPANHA</span>
+                                        <h2 id="master-rolls-title">Histórico de dados</h2>
                                     </div>
                                 </div>
-                            </div>
+                                <div class="master-rolls-history" aria-live="polite">
+                                    <template x-for="roll in campaignRolls" :key="roll.id">
+                                        <article class="history-item">
+                                            <span class="history-entry-title" x-text="roll.playerName"></span>
+                                            <span class="history-entry-detail" x-text="roll.msg"></span>
+                                            <time class="master-roll-time" x-text="roll.time"></time>
+                                        </article>
+                                    </template>
+                                    <div class="rolando-dados-empty" x-show="!campaignRolls.length">
+                                        <span class="material-symbols-outlined" aria-hidden="true">casino</span>
+                                        <p>Nenhuma rolagem da campanha</p>
+                                        <span>As rolagens compartilhadas na sessão aparecerão aqui.</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="rolando-dados-close master-dock-close" x-on:click="closeRollsModal()" aria-label="Fechar histórico">
+                                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                                </button>
+                            </aside>
                         </div>
                     </div>
                 </div>

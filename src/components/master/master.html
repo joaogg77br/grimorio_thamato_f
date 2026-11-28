@@ -70,8 +70,8 @@
             </template>
           </div>
           <div class="init-controls">
-            <button x-on:click="master.currentTurn = Math.max(0, master.currentTurn - 1)" class="btn-sm">Anterior</button>
-            <button x-on:click="master.currentTurn = Math.min(master.initiativeOrder.length - 1, master.currentTurn + 1)" class="btn-sm">Próximo</button>
+            <button x-on:click="master.previousTurn()" class="btn-sm">Anterior</button>
+            <button x-on:click="master.nextTurn()" class="btn-sm">Próximo</button>
             <button x-on:click="master.clearInitiative()" class="btn-sm btn-danger">Limpar</button>
           </div>
         </div>

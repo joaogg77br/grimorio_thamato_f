@@ -47,7 +47,7 @@ const hasInitialSession = Boolean(initialUser?.id && initialUser.email && initia
 if (!hasInitialSession) localDB.clearSession()
 
 const THEME_KEY = "grimorio_theme"
-const THEME_OPTIONS = ["red", "blue", "purple"]
+const THEME_OPTIONS = ["red", "blue", "purple", "pink"]
 const SHEET_BACKGROUND_KEY = "grimorio_sheet_background"
 const SHEET_BACKGROUND_MAX_BYTES = 20 * 1024 * 1024
 
@@ -190,6 +190,7 @@ document.addEventListener("alpine:init", () => {
       { id: "red", label: "Vermelho", icon: "local_fire_department" },
       { id: "blue", label: "Azul", icon: "water_drop" },
       { id: "purple", label: "Roxo", icon: "auto_awesome" },
+      { id: "pink", label: "Rosa", icon: "favorite" },
     ],
     current: normalizeTheme(localStorage.getItem(THEME_KEY)),
     set(theme) {

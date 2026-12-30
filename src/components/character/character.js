@@ -31,6 +31,14 @@ const racaDataPorNome = (nome) => RACAS_DATA.find(r => limparEmojiRaca(r.nome).t
 
 const DIVINDADES = DEUSES_DATA.map(divindade => divindade.nome)
 
+const normalizarNomeElemento = nome => String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+const passaFiltroPossuido = (item, carregados, filtro) => {
+  if (filtro === "todos") return true
+  const nome = normalizarNomeElemento(item?.nome)
+  const possui = carregados.some(carregado => normalizarNomeElemento(carregado?.nome) === nome)
+  return filtro === "possuo" ? possui : !possui
+}
+
 const ATRIBUTOS = ["FOR", "DES", "CON", "INT", "SAB", "CAR"]
 
 const NOMES_ALEATORIOS = [
@@ -218,6 +226,7 @@ export default {
       showEquipPopup: false,
       activeEquipTab: "armas",
       armasSearchTerm: "",
+      armasOwnedFilter: "todos",
       expandedArmaIndex: null,
       expandedArmaCarregadaId: null,
       expandedAtaqueArmaId: null,
@@ -232,6 +241,7 @@ export default {
       protecaoTipoTab: "todas",
 
       equipamentosSearchTerm: "",
+      equipamentosOwnedFilter: "todos",
       expandedEquipamentoIndex: null,
       expandedEquipamentoCarregadoId: null,
       equipamentosData: EQUIPAMENTOS_DATA,
@@ -239,6 +249,7 @@ export default {
 
       showMagiasPopup: false,
       magiasSearchTerm: "",
+      magiasOwnedFilter: "todos",
       expandedMagiaIndex: null,
       expandedMagiaCarregadaId: null,
       activeMagiaTipoTab: "todas",
@@ -248,6 +259,7 @@ export default {
 
       showHabilidadesPopup: false,
       habilidadesSearchTerm: "",
+      habilidadesOwnedFilter: "todos",
       expandedHabilidadeIndex: null,
       expandedHabilidadeCarregadaId: null,
       activeHabilidadeTab: "geral",
@@ -424,13 +436,13 @@ export default {
 
       get armasFiltradas() {
         const term = this.armasSearchTerm.toLowerCase().trim()
-        if (!term) return this.armasData
         return this.armasData.filter(a =>
-          (a.nome || '').toLowerCase().includes(term) ||
-          (a.dadoDeDano || '').toLowerCase().includes(term) ||
-          (a.tipoDano || '').toLowerCase().includes(term) ||
-          (a.tipoArma || '').toLowerCase().includes(term) ||
-          (a.descricao || '').toLowerCase().includes(term)
+          passaFiltroPossuido(a, this.armasCarregadas, this.armasOwnedFilter) &&
+          (!term || (a.nome || '').toLowerCase().includes(term) ||
+            (a.dadoDeDano || '').toLowerCase().includes(term) ||
+            (a.tipoDano || '').toLowerCase().includes(term) ||
+            (a.tipoArma || '').toLowerCase().includes(term) ||
+            (a.descricao || '').toLowerCase().includes(term))
         )
       },
 
@@ -458,10 +470,9 @@ export default {
 
       get equipamentosFiltrados() {
         const term = this.equipamentosSearchTerm.toLowerCase().trim()
-        if (!term) return this.equipamentosData
         return this.equipamentosData.filter(eq =>
-          (eq.nome || '').toLowerCase().includes(term) ||
-          (eq.descricao || '').toLowerCase().includes(term)
+          passaFiltroPossuido(eq, this.equipamentosCarregados, this.equipamentosOwnedFilter) &&
+          (!term || (eq.nome || '').toLowerCase().includes(term) || (eq.descricao || '').toLowerCase().includes(term))
         )
       },
 
@@ -525,6 +536,7 @@ export default {
       get magiasFiltradas() {
         const term = this.magiasSearchTerm.toLowerCase().trim()
         return this.magiasData.filter(m =>
+          passaFiltroPossuido(m, this.magiasCarregadas, this.magiasOwnedFilter) &&
           (this.activeMagiaTipoTab === "todas" || (m.tipoMagia || '').toLowerCase() === this.activeMagiaTipoTab) &&
           (this.activeMagiaCirculoTab === "todos" || (m.Circulo || '') === this.activeMagiaCirculoTab) &&
           (!term ||
@@ -557,6 +569,7 @@ export default {
             (h.classe || '').toLowerCase().includes(term)
         }
         return this.habilidadesData.filter(h => {
+          if (!passaFiltroPossuido(h, this.habilidadesCarregadas, this.habilidadesOwnedFilter)) return false
           const classe = (h.classe || '').trim().toLowerCase()
           if (this.activeHabilidadeTab === "geral") {
             return matches(h)

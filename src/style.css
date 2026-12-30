@@ -65,6 +65,17 @@
     --accent-strong: #8a1e32;
     --accent-rgb: 93, 26, 39;
 }
+
+:root[data-theme="pink"] {
+    --bg-glow: #3d102b;
+    --primary: #c02678;
+    --primary-hover: #f472b6;
+    --primary-rgb: 192, 38, 120;
+    --primary-hover-rgb: 244, 114, 182;
+    --accent: #701a4b;
+    --accent-strong: #9d174d;
+    --accent-rgb: 112, 26, 75;
+}
 html {
     font-size: 16px;
 }
@@ -366,6 +377,9 @@ a:hover {
 }
 .theme-purple .settings-theme-swatch {
     background: linear-gradient(135deg, #4c1d95, #a78bfa);
+}
+.theme-pink .settings-theme-swatch {
+    background: linear-gradient(135deg, #701a4b, #f472b6);
 }
 
 .main-content {
@@ -2976,6 +2990,24 @@ select.t20-select-field:hover {
     color: var(--text);
     font-size: 0.85rem;
     outline: none;
+}
+
+.t20-owned-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 12px;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+}
+
+.t20-owned-filter select {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--text);
+    font: inherit;
 }
 
 .t20-equip-list-popup {

@@ -7,7 +7,7 @@ export default {
     return {
       conditions: [],
       search: "",
-      selectedSystem: "",
+      selectedSystem: "tormenta20",
       systemSearch: "",
       systems: [
         { id: "tormenta20", name: "Tormenta20", description: "Condições e regras de referência", icon: "swords" },

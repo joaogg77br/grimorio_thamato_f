@@ -97,12 +97,12 @@ function getArmasByFicha(fichaId) {
   return client.get(`/equipamentos/listAll/Armas/${fichaId}`)
 }
 
-function deleteArma(armaId) {
-  return client.delete(`/equipamentos/delete/Armas/${armaId}`)
+function deleteArma(armaId, fichaId) {
+  return client.delete(`/equipamentos/delete/Armas/${armaId}`, { data: { fichaId: Number(fichaId) } })
 }
 
-function updateArma(armaId, data) {
-  return client.put(`/equipamentos/update/Armas/${armaId}`, data)
+function updateArma(armaId, fichaId, data) {
+  return client.put(`/equipamentos/update/Armas/${armaId}`, { ...data, fichaId: Number(fichaId) })
 }
 
 function createProtecao(data) {
@@ -133,12 +133,12 @@ function getEquipamentosByFicha(fichaId) {
   return client.get(`/equipamentos/listAll/Item/${fichaId}`)
 }
 
-function deleteEquipamento(itemId) {
-  return client.delete(`/equipamentos/delete/Item/${itemId}`)
+function deleteEquipamento(itemId, fichaId) {
+  return client.delete(`/equipamentos/delete/Item/${itemId}`, { data: { fichaId: Number(fichaId) } })
 }
 
-function updateEquipamento(itemId, data) {
-  return client.put(`/equipamentos/update/Item/${itemId}`, data)
+function updateEquipamento(itemId, fichaId, data) {
+  return client.put(`/equipamentos/update/Item/${itemId}`, { ...data, fichaId: Number(fichaId) })
 }
 
 function createItemGeral(data) {
@@ -146,11 +146,11 @@ function createItemGeral(data) {
 }
 
 function getItensGeraisByFicha(fichaId) {
-  return client.get(`/equipamentos/listAll/Geral/${fichaId}`)
+  return client.get(`/equipamentos/listAll/Geral/${fichaId}`, { data: { fichaId: Number(fichaId) } })
 }
 
-function getItemGeral(itemId) {
-  return client.get(`/equipamentos/get/Geral/${itemId}`)
+function getItemGeral(itemId, fichaId) {
+  return client.get(`/equipamentos/get/Geral/${itemId}`, { data: { fichaId: Number(fichaId) } })
 }
 
 function updateItemGeral(itemId, data) {

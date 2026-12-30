@@ -2431,7 +2431,7 @@ export default {
             const attr = f.atributo || (isRanged ? "DES" : "FOR")
             const per = f.pericia || (isRanged ? "Pontaria" : "Luta")
             if (this.editArmaMode && this.editArmaId) {
-              await updateArma(this.editArmaId, {
+              await updateArma(this.editArmaId, this.selectedCharId, {
                 nome: f.nome.trim(),
                 preco: Number(f.preco) || 0,
                 dadoDeDano: f.dadoDeDano || "1d4",
@@ -2573,7 +2573,7 @@ export default {
               return
             }
             if (this.editEquipamentoMode && this.editEquipamentoId) {
-              await updateEquipamento(this.editEquipamentoId, {
+              await updateEquipamento(this.editEquipamentoId, this.selectedCharId, {
                 nome: f.nome.trim(),
                 peso: Number(f.peso) || 0,
                 descricao: f.descricao || "",
@@ -2653,7 +2653,7 @@ export default {
 
       async removeArmaFicha(armaId) {
         try {
-          await deleteArma(armaId)
+          await deleteArma(armaId, this.selectedCharId)
           this.$store.toasts.push("Arma removida do inventário.", "info")
           await this.loadArmasFicha()
         } catch (err) {
@@ -2669,7 +2669,7 @@ export default {
       async toggleArmaEquiped(arma) {
         const novo = !arma.equiped
         try {
-          await updateArma(arma.id, { equiped: novo })
+          await updateArma(arma.id, this.selectedCharId, { equiped: novo })
           arma.equiped = novo
           this.$store.toasts.push(novo ? `${arma.nome} equipada.` : `${arma.nome} desequipada.`, "success")
         } catch (err) {
@@ -2791,7 +2791,7 @@ export default {
 
       async removeEquipamentoFicha(equipamentoId) {
         try {
-          await deleteEquipamento(equipamentoId)
+          await deleteEquipamento(equipamentoId, this.selectedCharId)
           this.$store.toasts.push("Equipamento removido do inventário.", "info")
           await this.loadEquipamentosFicha()
         } catch (err) {
@@ -2854,7 +2854,7 @@ export default {
 
       async salvarAtaqueConfig(arma) {
         try {
-          await updateArma(arma.id, { equiped: arma.equiped, atributo: arma.atributo, pericia: arma.pericia, critico: arma.critico })
+          await updateArma(arma.id, this.selectedCharId, { equiped: arma.equiped, atributo: arma.atributo, pericia: arma.pericia, critico: arma.critico })
           this.$store.toasts.push(`${arma.nome}: ${arma.atributo || "FOR"} · ${arma.pericia || "Luta"}.`, "success")
         } catch (err) {
           console.error("Erro ao atualizar arma:", err)

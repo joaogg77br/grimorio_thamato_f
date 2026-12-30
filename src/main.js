@@ -1,6 +1,6 @@
 import Alpine from "alpinejs"
 import alpineRouter from "@shaun/alpinejs-router"
-import { APP_PATHS, PUBLIC_PATHS, FICHA_PATHS } from "./lib/routes.js"
+import { APP_PATHS, GUEST_PATHS, PUBLIC_PATHS, FICHA_PATHS } from "./lib/routes.js"
 import "./style.css"
 import "./ui.css"
 import "./home.css"
@@ -223,7 +223,7 @@ document.addEventListener("alpine:init", () => {
       this.settingsOpen = false
       this.$store.confirmation.settle(false)
       if (!this.autoLoginAttempted) return
-      if (!this.$store.auth.authenticated && !this.$router.is(...PUBLIC_PATHS)) {
+      if (!this.$store.auth.authenticated && !this.$router.is(...PUBLIC_PATHS, ...GUEST_PATHS)) {
         this.$router.replace("/")
       } else if (this.$store.auth.authenticated && this.$router.is(...PUBLIC_PATHS)) {
         this.$router.replace("/inicio")
@@ -241,7 +241,7 @@ document.addEventListener("alpine:init", () => {
       auth.authenticated = false
       auth.checking = false
       if (notify && hadSession) this.$store.toasts.push(message, "error")
-      if (!this.$router.is(...PUBLIC_PATHS)) this.$router.replace("/")
+      if (!this.$router.is(...PUBLIC_PATHS, ...GUEST_PATHS)) this.$router.replace("/")
     },
 
     async restoreSession() {

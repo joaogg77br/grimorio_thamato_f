@@ -3,6 +3,7 @@ import { findCampanhaByChaveLink, findCampanhaById } from "../useApi"
 export const FICHA_SECTIONS = ["pericias", "inventario", "magias", "habilidades", "descricao", "ataques"]
 export const FICHA_PATHS = ["/personagens/ficha", ...FICHA_SECTIONS.map(section => `/personagens/ficha/${section}`)]
 export const PUBLIC_PATHS = ["/", "/cadastro"]
+export const GUEST_PATHS = ["/referencia"]
 export const APP_PATHS = [...PUBLIC_PATHS, "/inicio", "/personagens", ...FICHA_PATHS, "/campanhas", "/campanhas/minhas", "/campanhas/entrar", "/mestre", "/referencia", "/perfil"]
 
 export  function fichaPath(section = "pericias", id = null, sistema = "tormenta", campanhaId = null) {

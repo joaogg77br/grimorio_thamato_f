@@ -7817,6 +7817,49 @@
                                 </button>
                             </div>
                         </div>
+                        <nav class="master-tabs" aria-label="Seções do painel do mestre">
+                            <button type="button" :class="{ active: masterTab === 'campaigns' }" :aria-selected="masterTab === 'campaigns'" x-on:click="masterTab = 'campaigns'">
+                                <span class="material-symbols-outlined" aria-hidden="true">shield</span> Campanhas
+                            </button>
+                            <button type="button" :class="{ active: masterTab === 'books' }" :aria-selected="masterTab === 'books'" x-on:click="masterTab = 'books'">
+                                <span class="material-symbols-outlined" aria-hidden="true">menu_book</span> Livros
+                            </button>
+                        </nav>
+                        <div x-show="masterTab === 'books'">
+                            <section class="master-book-shelf" aria-label="Biblioteca do Mestre">
+                                <article class="master-book-card">
+                                    <div class="master-book-cover" aria-hidden="true">
+                                        <span class="material-symbols-outlined">auto_stories</span>
+                                        <span>TORMENTA 20</span>
+                                    </div>
+                                    <div class="master-book-info">
+                                        <span class="master-book-kicker">BIBLIOTECA DO MESTRE</span>
+                                        <h3>Tormenta 20 — Livro Básico</h3>
+                                        <p>Livro básico do sistema · 295 páginas</p>
+                                        <button type="button" class="master-book-open" x-on:click="openBook()">
+                                            <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                                            Ler livro
+                                        </button>
+                                    </div>
+                                </article>
+                            </section>
+                        </div>
+                        <div class="master-book-reader" x-show="bookOpen && masterTab === 'books'" x-cloak>
+                            <div class="master-book-reader-heading">
+                                <div>
+                                    <span class="master-book-kicker">BIBLIOTECA DO MESTRE</span>
+                                    <h3>Tormenta 20 — Livro Básico</h3>
+                                </div>
+                                <a class="master-book-download" href="/livros/tormenta20-livro-basico.pdf" target="_blank" rel="noopener">Abrir em tela cheia</a>
+                                <button type="button" class="master-book-close" x-on:click="closeBook()" aria-label="Fechar livro">
+                                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                                </button>
+                            </div>
+                            <div class="master-book-stage">
+                                <iframe class="master-book-pdf" src="/livros/tormenta20-livro-basico.pdf#toolbar=1&navpanes=0&view=FitH" title="Tormenta 20 — Livro Básico, leitor de PDF" loading="lazy"></iframe>
+                            </div>
+                        </div>
+                        <div x-show="masterTab === 'campaigns'">
                         <div x-show="!myCampaigns.length">
                             <p class="empty-state">
                                 Você não é mestre de nenhuma campanha ainda.
@@ -8064,7 +8107,9 @@
                                 </button>
                             </aside>
                         </div>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div x-data="reference" x-show="$router.is('/referencia')">

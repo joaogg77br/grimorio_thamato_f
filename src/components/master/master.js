@@ -26,6 +26,8 @@ export default {
       initValue: "",
       showCampaignCharacterPicker: false,
       deletingCampaign: false,
+      bookOpen: false,
+      masterTab: "campaigns",
 
       init() {
         this.loadCampaigns()
@@ -70,6 +72,14 @@ export default {
 
       nomeClasse(nome) {
         return limparEmojiClasse(nome)
+      },
+
+      openBook() {
+        this.bookOpen = true
+      },
+
+      closeBook() {
+        this.bookOpen = false
       },
 
       initiativeSeedStorageKey() {

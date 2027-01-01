@@ -3345,16 +3345,12 @@
                                                         >Atributos</span
                                                     >
                                                     <button
-                                                        class="t20-attr-edit-btn"
-                                                        :class="{ active: editAtributos }"
-                                                        x-on:click="toggleEditAtributos()"
-                                                        :title="editAtributos ? 'Desativar edição (clique nos números para rolar)' : 'Editar atributos'"
-                                                    >
-                                                        <span
-                                                            class="material-symbols-outlined"
-                                                            >edit</span
-                                                        >
-                                                    </button>
+                                                        type="button"
+                                                        class="t20-attr-cost-btn"
+                                                        aria-label="Reset de atributos"
+                                                        title="Reset de atributos"
+                                                        x-on:click="abrirEditorAtributos()"
+                                                    ><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span></button>
                                                 </div>
 
                                                 <div class="t20-attributes-row">
@@ -3394,6 +3390,74 @@
                                                             ></div>
                                                         </div>
                                                     </template>
+                                                </div>
+
+                                                <div
+                                                    x-show="editorAtributosOpen"
+                                                    x-transition.opacity.duration.200ms
+                                                    class="wizard-overlay t20-attr-editor-overlay"
+                                                    x-on:click.self="editorAtributosOpen = false"
+                                                    x-on:keydown.escape.window="editorAtributosOpen = false"
+                                                >
+                                                    <section class="wizard t20-attr-editor" role="dialog" aria-modal="true" aria-labelledby="t20-attr-editor-title">
+                                                        <header class="wizard-header">
+                                                            <div>
+                                                                <p class="system-picker-kicker">REVISÃO DA FICHA</p>
+                                                                <h2 id="t20-attr-editor-title" class="wizard-title">Atributos</h2>
+                                                            </div>
+                                                            <button type="button" class="wizard-close" x-on:click="editorAtributosOpen = false" aria-label="Fechar editor de atributos">
+                                                                <span class="material-symbols-outlined">close</span>
+                                                            </button>
+                                                        </header>
+                                                        <div class="wizard-body t20-attr-editor-body">
+                                                            <div class="wizard-racial-choice" x-show="editorPrecisaEscolherAtributosRaciais">
+                                                                <p class="wizard-racial-choice-title">Escolha os atributos com <strong x-text="'+' + (editorAtributosRaca?.atributos_escolha?.bonus || 2)"></strong> (<span x-text="editorAtributosRacialChoices.length"></span> de <span x-text="editorQuantidadeEscolhasRaciais"></span>)</p>
+                                                                <div class="wizard-racial-choice-opts">
+                                                                    <template x-for="a in wizardAtributosList" :key="a.key">
+                                                                        <button type="button" class="wizard-racial-choice-opt" :class="{ selected: editorAtributosRacialChoices.includes(a.key) }" :aria-pressed="editorAtributosRacialChoices.includes(a.key)" :disabled="!editorAtributoPermitido(a.key)" x-on:click="alternarEscolhaRacialEditor(a.key)">
+                                                                            <span x-text="a.nome"></span>
+                                                                            <span class="wizard-racial-choice-bonus" x-show="editorAtributosRacialChoices.includes(a.key)" x-text="'+' + (editorAtributosRaca?.atributos_escolha?.bonus || 2)"></span>
+                                                                        </button>
+                                                                    </template>
+                                                                </div>
+                                                            </div>
+                                                            <div class="wizard-atributos-build t20-attr-editor-build">
+                                                                <div class="wizard-pool t20-attr-editor-pool">
+                                                                    <p class="wizard-pool-title">Valores</p>
+                                                                    <div class="wizard-pool-tokens">
+                                                                        <template x-for="v in wizardValoresDisponiveis" :key="v">
+                                                                            <div class="wizard-token" :class="{ blocked: editorTokenBloqueado(v) }" :draggable="!editorTokenBloqueado(v)" x-on:dragstart="editorAtributosDragging = v; $event.dataTransfer.setData('text/plain', v)" x-on:dragend="editorAtributosDragging = null">
+                                                                                <span class="wizard-token-val" x-text="v"></span>
+                                                                                <span class="wizard-token-custo" x-text="'Custo ' + (CUSTO_ATRIBUTO[v] >= 0 ? '+' : '') + CUSTO_ATRIBUTO[v]"></span>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
+                                                                    <p class="wizard-pool-note">Arraste um valor para um atributo.</p>
+                                                                </div>
+                                                                <div class="wizard-atributos-drop t20-attr-editor-list">
+                                                                    <template x-for="a in wizardAtributosList" :key="a.key">
+                                                                        <div class="wizard-drop-attr" :class="{ droptarget: editorAtributosDropKey === a.key }" x-on:dragover.prevent="editorAtributosDropKey = a.key" x-on:dragleave="editorAtributosDropKey = editorAtributosDropKey === a.key ? null : editorAtributosDropKey" x-on:drop.prevent="editorAtributosDropKey = null; editorAtribuir(a.key, editorAtributosDragging ?? Number($event.dataTransfer.getData('text/plain'))) ">
+                                                                            <span class="wizard-drop-nome" x-text="a.nome"></span>
+                                                                            <div class="wizard-drop-controls">
+                                                                                <button type="button" class="wizard-attr-adjust" :aria-label="'Diminuir ' + a.nome" :disabled="editorAtributosDraft[a.key] <= 8" x-on:click="alterarAtributoDraft(a.key, -1)"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
+                                                                                <input type="number" class="wizard-drop-input" min="8" max="18" step="1" :value="editorAtributosDraft[a.key]" :aria-label="'Valor base de ' + a.nome" inputmode="numeric" x-on:change="definirAtributoDraft(a.key, $event.target.value); $event.target.value = editorAtributosDraft[a.key]" />
+                                                                                <button type="button" class="wizard-attr-adjust" :aria-label="'Aumentar ' + a.nome" :disabled="!editorPodeAumentar(a.key)" x-on:click="alterarAtributoDraft(a.key, 1)"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
+                                                                                <span class="wizard-drop-racial" x-show="editorModRacial(a.key) !== 0" x-text="(editorModRacial(a.key) > 0 ? '+' : '') + editorModRacial(a.key)"></span>
+                                                                                <span class="wizard-drop-final" x-text="'= ' + editorValorFinal(a.key)"></span>
+                                                                            </div>
+                                                                            <span class="wizard-drop-custo">Mod <strong x-text="(wizardModificador(editorValorFinal(a.key)) >= 0 ? '+' : '') + wizardModificador(editorValorFinal(a.key))"></strong> · Custo <strong x-text="CUSTO_ATRIBUTO[editorAtributosDraft[a.key]]"></strong></span>
+                                                                        </div>
+                                                                    </template>
+                                                                </div>
+                                                            </div>
+                                                            <p class="wizard-atributos-note">Orçamento: 20 pontos · Gastos: <strong x-text="editorAtributosCusto"></strong> · Restantes: <strong x-text="editorAtributosRestantes"></strong>. Bônus raciais não consomem pontos.</p>
+                                                        </div>
+                                                        <footer class="general-form-actions">
+                                                            <button type="button" class="t20-btn" x-on:click="resetarEditorAtributos()">Resetar para 10</button>
+                                                            <button type="button" class="t20-btn" x-on:click="editorAtributosOpen = false">Cancelar</button>
+                                                            <button type="button" class="t20-btn t20-btn-new" :disabled="!editorPodeAplicarAtributos" x-on:click="aplicarEditorAtributos()">Aplicar atributos</button>
+                                                        </footer>
+                                                    </section>
                                                 </div>
 
                                                 <div class="t20-vitals-row">

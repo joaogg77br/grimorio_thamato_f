@@ -287,6 +287,11 @@ export default {
       novaEquipamentoForm: { nome: "", peso: 0, descricao: "" },
 
       editAtributos: false,
+      editorAtributosOpen: false,
+      editorAtributosDraft: { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 },
+      editorAtributosRacialChoices: [],
+      editorAtributosDragging: null,
+      editorAtributosDropKey: null,
 
       CLASSES,
       ORIGENS,
@@ -1289,6 +1294,110 @@ export default {
 
       get wizardAtributosList() {
         return ATRIBUTOS_WIZARD
+      },
+
+      get editorAtributosCusto() {
+        return ATRIBUTOS_WIZARD.reduce((total, { key }) => total + (CUSTO_ATRIBUTO[this.editorAtributosDraft[key]] ?? 0), 0)
+      },
+
+      get editorAtributosRestantes() {
+        return PONTOS_CUSTO_ATRIBUTO - this.editorAtributosCusto
+      },
+
+      get editorPodeAplicarAtributos() {
+        const escolhasCompletas = !this.editorPrecisaEscolherAtributosRaciais || this.editorAtributosRacialChoices.length === this.editorQuantidadeEscolhasRaciais
+        return this.editorAtributosRestantes === 0 && escolhasCompletas
+      },
+
+      get editorAtributosRaca() {
+        return racaDataPorNome(this.form.raca)
+      },
+
+      get editorPrecisaEscolherAtributosRaciais() {
+        const raca = this.editorAtributosRaca
+        return !!raca && (Number(raca.atributos_escolha?.quantidade) > 0 || /Três Atributos Diferentes|3 Atributos/i.test(raca.atributos?.descricao_atributos || ""))
+      },
+
+      get editorQuantidadeEscolhasRaciais() {
+        return this.editorPrecisaEscolherAtributosRaciais ? Number(this.editorAtributosRaca?.atributos_escolha?.quantidade) || 3 : 0
+      },
+
+      abrirEditorAtributos() {
+        this.editorAtributosDraft = Object.fromEntries(ATRIBUTOS.map(key => [key, 10]))
+        this.editorAtributosRacialChoices = []
+        this.editorAtributosOpen = true
+      },
+
+      resetarEditorAtributos() {
+        this.editorAtributosDraft = Object.fromEntries(ATRIBUTOS.map(key => [key, 10]))
+        this.editorAtributosRacialChoices = []
+      },
+
+      editorAtributoPermitido(key) {
+        const attr = ATRIBUTOS_WIZARD.find(a => a.key === key)
+        return !!attr && !(this.editorAtributosRaca?.atributos_escolha?.excluidos || []).includes(attr.racaKey)
+      },
+
+      editorModRacial(key) {
+        const attr = ATRIBUTOS_WIZARD.find(a => a.key === key)
+        if (!attr || !this.editorAtributosRaca) return 0
+        const fixo = this.editorAtributosRaca.atributos?.[attr.racaKey] || 0
+        const escolhido = this.editorPrecisaEscolherAtributosRaciais && this.editorAtributoPermitido(key) && this.editorAtributosRacialChoices.includes(key)
+        return fixo + (escolhido ? Number(this.editorAtributosRaca.atributos_escolha?.bonus) || 2 : 0)
+      },
+
+      editorValorFinal(key) {
+        return Number(this.editorAtributosDraft[key]) + this.editorModRacial(key)
+      },
+
+      alternarEscolhaRacialEditor(key) {
+        if (!this.editorPrecisaEscolherAtributosRaciais || !this.editorAtributoPermitido(key)) return
+        if (this.editorAtributosRacialChoices.includes(key)) {
+          this.editorAtributosRacialChoices = this.editorAtributosRacialChoices.filter(item => item !== key)
+        } else if (this.editorAtributosRacialChoices.length < this.editorQuantidadeEscolhasRaciais) {
+          this.editorAtributosRacialChoices = [...this.editorAtributosRacialChoices, key]
+        }
+      },
+
+      editorPodeAumentar(key) {
+        const atual = this.editorAtributosDraft[key]
+        return atual < MAX_ATRIBUTO && this.editorAtributosRestantes >= CUSTO_ATRIBUTO[atual + 1] - CUSTO_ATRIBUTO[atual]
+      },
+
+      editorTokenBloqueado(valor) {
+        return this.editorAtributosRestantes - (CUSTO_ATRIBUTO[valor] - CUSTO_ATRIBUTO[10]) < 0
+      },
+
+      editorAtribuir(key, valor) {
+        const numero = Number(valor)
+        if (!Number.isInteger(numero)) return
+        const novo = Math.max(MIN_ATRIBUTO, Math.min(MAX_ATRIBUTO, numero))
+        const atual = this.editorAtributosDraft[key]
+        const diferenca = CUSTO_ATRIBUTO[novo] - CUSTO_ATRIBUTO[atual]
+        if (this.editorAtributosRestantes - diferenca < 0) return
+        this.editorAtributosDraft = { ...this.editorAtributosDraft, [key]: novo }
+      },
+
+      alterarAtributoDraft(key, delta) {
+        this.editorAtribuir(key, (Number(this.editorAtributosDraft[key]) || 10) + delta)
+      },
+
+      definirAtributoDraft(key, value) {
+        this.editorAtribuir(key, value)
+      },
+
+      aplicarEditorAtributos() {
+        if (this.editorAtributosRestantes !== 0) {
+          this.$store.toasts.push("Distribua exatamente os 20 pontos antes de aplicar.", "error")
+          return
+        }
+        if (this.editorPrecisaEscolherAtributosRaciais && this.editorAtributosRacialChoices.length !== this.editorQuantidadeEscolhasRaciais) {
+          this.$store.toasts.push("Escolha os atributos raciais antes de aplicar.", "error")
+          return
+        }
+        this.form.atributos = Object.fromEntries(ATRIBUTOS.map(key => [key, this.editorValorFinal(key)]))
+        this.editorAtributosOpen = false
+        this.editAtributos = false
       },
 
       get wizardAtributosCusto() {
